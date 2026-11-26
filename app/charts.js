@@ -66,7 +66,8 @@ export function lineChart(points, opts = {}) {
     }
   });
   const last = points[points.length - 1];
-  s += `<text x="${x(points.length - 1).toFixed(1)}" y="${(y(last.value) - 10).toFixed(1)}" text-anchor="end" font-size="12.5" font-weight="bold" fill="${TEAL_DEEP}">${fmt(last.value, decimals)}</text>`;
+  const labelDecimals = opts.labelDecimals ?? decimals;
+  s += `<text x="${x(points.length - 1).toFixed(1)}" y="${(y(last.value) - 10).toFixed(1)}" text-anchor="end" font-size="12.5" font-weight="bold" fill="${TEAL_DEEP}">${opts.prefix || ""}${fmt(last.value, labelDecimals)}</text>`;
   s += f.close;
   return s;
 }
@@ -102,7 +103,7 @@ export function barChart(points, opts = {}) {
     const fill = p.value < 0 ? BRICK : (opts.color || TEAL);
     s += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(h, 1).toFixed(1)}" rx="2" fill="${fill}"/>`;
     const labelY = p.value < 0 ? y(p.value) + 14 : y(p.value) - 5;
-    s += `<text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="${TEAL_DEEP}">${fmt(p.value, decimals)}</text>`;
+    s += `<text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="${TEAL_DEEP}">${fmt(p.value, opts.labelDecimals ?? decimals)}</text>`;
     const every = points.length > 8 ? 2 : 1;
     if (i % every === 0 || i === points.length - 1) {
       s += `<text x="${cx.toFixed(1)}" y="${height - 12}" text-anchor="middle" font-size="11" fill="${AXIS_TEXT}">${p.year}</text>`;

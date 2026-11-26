@@ -20,17 +20,17 @@ function chartCard(title, unit, source, svg, tableHtml = "") {
   </figure>`;
 }
 
-function dataTable(points, unit, decimals = 2) {
-  const rows = points.map((p) => `<tr><td>${p.year}</td><td class="num">${fmt(p.value, decimals)}</td></tr>`).join("");
+function dataTable(points, unit, decimals = 2, prefix = "") {
+  const rows = points.map((p) => `<tr><td>${p.year}</td><td class="num">${prefix}${fmt(p.value, decimals)}</td></tr>`).join("");
   return `<details><summary>Data table (${esc(unit)})</summary>
     <table><thead><tr><th scope="col">Year</th><th scope="col" class="num">Value</th></tr></thead>
     <tbody>${rows}</tbody></table></details>`;
 }
 
-function statStrip(items) {
+function statStrip(items, focal = false) {
   const cells = items
     .map(
-      (it) => `<div class="stat">
+      (it, i) => `<div class="stat${focal && i === 0 ? " stat-focal" : ""}">
         <span class="stat-value">${esc(it.value)}</span>
         <span class="stat-label">${esc(it.label)}</span>
         ${it.context ? `<p class="stat-context">${esc(it.context)}</p>` : ""}
@@ -62,11 +62,13 @@ export function overviewView() {
   const censusSvg = lineChart(stats.census.points, {
     title: stats.census.title,
     decimals: 0,
+    labelDecimals: 1,
     ariaLabel: `Line chart: Indonesia's population rose from 119.2 million at the 1971 census to 270.2 million in 2020, projected at 284.4 million in 2025.`,
   });
   const growthSvg = barChart(stats.gdpGrowth.points, {
     title: stats.gdpGrowth.title,
     decimals: 1,
+    labelDecimals: 2,
     ariaLabel: `Bar chart: real GDP growth stayed near 5% a year from 2015 to 2024, except for a 2.07% contraction in 2020.`,
   });
   const win = stats.window;
@@ -104,6 +106,7 @@ export function populationView() {
   const censusSvg = lineChart(stats.census.points, {
     title: stats.census.title,
     decimals: 0,
+    labelDecimals: 1,
     height: 320,
     ariaLabel: `Line chart: population grew from 119.2 million in 1971 to 270.2 million at the 2020 census, with a BPS projection of 284.4 million for 2025. Growth is slowing: the 2010–2020 decade added 32.6 million, the slowest percentage rise of any census decade.`,
   });
@@ -123,7 +126,7 @@ export function populationView() {
       ${chartCard(stats.census.title, stats.census.unit, stats.census.source, censusSvg, dataTable(stats.census.points, stats.census.unit, 1))}
       ${chartCard(stats.ageStructure.title, stats.ageStructure.unit, stats.ageStructure.source, ageSvg)}
     </div>
-    ${statStrip(stats.densityFacts)}
+    ${statStrip(stats.densityFacts, true)}
     <p class="section-intro">Where people live matters as much as how many there are. Java — 7% of the land — holds about 56% of the population, while the Papua region averages single digits per square kilometre. That imbalance is why the <a href="#/regions">Regions atlas</a> treats every province separately.</p>
   </section>`;
 }
@@ -149,17 +152,20 @@ export function economyView(rangeKey = "all") {
   const growthSvg = barChart(growth, {
     title: stats.gdpGrowth.title,
     decimals: 1,
+    labelDecimals: 2,
     ariaLabel: `Bar chart of real GDP growth ${range.label}: growth held near 5% in most years, with a 2.07% contraction in 2020 and a 5.31% rebound in 2022.`,
   });
   const inflationSvg = lineChart(inflation, {
     title: stats.inflation.title,
     decimals: 1,
+    labelDecimals: 2,
     color: "#8a6d1f",
     ariaLabel: `Line chart of December year-on-year inflation ${range.label}: it peaked at 5.51% in 2022 and eased to 1.57% by the end of 2024.`,
   });
   const perCapitaSvg = lineChart(perCapita, {
     title: stats.gdpPerCapita.title,
     decimals: 0,
+    prefix: "US$",
     ariaLabel: `Line chart of GDP per capita ${range.label}: it rose from about US$3,348 in 2015 to US$4,960 in 2024, dipping only in 2020.`,
   });
   const sectorSvg = donutChart(stats.sectors.slices, {
@@ -181,7 +187,7 @@ export function economyView(rangeKey = "all") {
     <div class="chart-grid">
       ${chartCard(stats.gdpGrowth.title, stats.gdpGrowth.unit, stats.gdpGrowth.source, growthSvg, dataTable(growth, stats.gdpGrowth.unit, 2))}
       ${chartCard(stats.inflation.title, stats.inflation.unit, stats.inflation.source, inflationSvg, dataTable(inflation, stats.inflation.unit, 2))}
-      ${chartCard(stats.gdpPerCapita.title, stats.gdpPerCapita.unit, stats.gdpPerCapita.source, perCapitaSvg, dataTable(perCapita, stats.gdpPerCapita.unit, 0))}
+      ${chartCard(stats.gdpPerCapita.title, stats.gdpPerCapita.unit, stats.gdpPerCapita.source, perCapitaSvg, dataTable(perCapita, stats.gdpPerCapita.unit, 0, "US$"))}
       ${chartCard(stats.sectors.title, stats.sectors.unit, stats.sectors.source, sectorSvg)}
     </div>
     <p class="section-intro">Manufacturing remains the single largest sector, but services and trade together now outweigh it — the classic signature of an economy moving up the income ladder. GDP per capita of US$4,960 (World Bank, 2024) keeps Indonesia in the upper-middle-income band.</p>
@@ -192,11 +198,13 @@ export function laborView() {
   const tptSvg = lineChart(stats.unemployment.points, {
     title: stats.unemployment.title,
     decimals: 1,
+    labelDecimals: 2,
     ariaLabel: `Line chart: open unemployment fell from 5.81% in 2015 to 4.76% in February 2025, the lowest in three decades, after spiking to 6.26% in 2021.`,
   });
   const povertySvg = lineChart(stats.poverty.points, {
     title: stats.poverty.title,
     decimals: 1,
+    labelDecimals: 2,
     color: "#8a6d1f",
     ariaLabel: `Line chart: the poverty rate fell from 11.22% in 2015 to 8.47% in March 2025, the lowest share on record, despite a pandemic rise to 10.14% in 2021.`,
   });
@@ -208,7 +216,7 @@ export function laborView() {
       ${chartCard(stats.unemployment.title, stats.unemployment.unit, stats.unemployment.source, tptSvg, dataTable(stats.unemployment.points, stats.unemployment.unit, 2))}
       ${chartCard(stats.poverty.title, stats.poverty.unit, stats.poverty.source, povertySvg, dataTable(stats.poverty.points, stats.poverty.unit, 2))}
     </div>
-    ${statStrip(stats.laborFacts)}
+    ${statStrip(stats.laborFacts, true)}
   </section>`;
 }
 
@@ -221,6 +229,7 @@ export function healthView() {
   const hdiSvg = lineChart(stats.hdi.points, {
     title: stats.hdi.title,
     decimals: 1,
+    labelDecimals: 2,
     ariaLabel: `Line chart: the Human Development Index rose from 71.94 in 2020 to 75.02 in 2024, keeping Indonesia in the high human development band.`,
   });
   const enrollSvg = hBarChart(stats.enrollment.bars, {
@@ -239,7 +248,7 @@ export function healthView() {
       <figure class="chart-card">
         <figcaption><span class="chart-title">The headline health figures</span>
         <span class="chart-unit">each with its publisher and year</span></figcaption>
-        ${statStrip(stats.healthFacts)}
+        ${statStrip(stats.healthFacts, true)}
       </figure>
     </div>
   </section>`;
@@ -250,7 +259,7 @@ const GROUP_COLORS = {
   Java: { bg: "#0c5b66", fg: "#ffffff" },
   Kalimantan: { bg: "#3e7c57", fg: "#ffffff" },
   Sulawesi: { bg: "#1e7a6e", fg: "#ffffff" },
-  "Bali–Nusa Tenggara": { bg: "#c79a2b", fg: "#083f47" },
+  "Bali–Nusa Tenggara": { bg: "#c79a2b", fg: "#1c2b2a" },
   "Maluku–Papua": { bg: "#4a6a7a", fg: "#ffffff" },
 };
 
@@ -276,12 +285,24 @@ const METRICS = {
   poverty: { label: "Poverty 2024", unit: "%", decimals: 1 },
 };
 
+function relLuminance(r, g, b) {
+  const f = (c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
 function metricColor(value, min, max) {
   const t = max === min ? 0.5 : (value - min) / (max - min);
   const light = [168, 205, 192];
   const dark = [8, 63, 71];
   const rgb = light.map((c, i) => Math.round(c + (dark[i] - c) * t));
-  return { bg: `rgb(${rgb.join(",")})`, fg: t < 0.45 ? "#1c2b2a" : "#ffffff" };
+  // Black text passes WCAG AA (4.5:1) on any background with luminance
+  // >= 0.175, white on any with luminance <= 0.183 — switch at 0.179 so
+  // every tile in the gradient clears 4.5:1.
+  const fg = relLuminance(rgb[0], rgb[1], rgb[2]) > 0.179 ? "#000000" : "#ffffff";
+  return { bg: `rgb(${rgb.join(",")})`, fg };
 }
 
 export function regionsView(state = {}) {
